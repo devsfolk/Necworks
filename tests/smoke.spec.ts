@@ -1,6 +1,7 @@
 import {expect, test} from '@playwright/test';
 
 const pages = ['/', '/machines', '/parts', '/industries', '/knowledge', '/about', '/contact'];
+type CapturedAnalyticsBeacon = {url: string; payload: {name?: string; path?: string; label?: string}};
 
 test('placeholder pages return 200 in English and Urdu', async ({request}) => {
   for (const path of pages) {
@@ -26,6 +27,45 @@ test('home pages expose the expected language and direction', async ({page}) => 
 test('robots and sitemap routes return 200', async ({request}) => {
   expect((await request.get('/robots.txt')).status()).toBe(200);
   expect((await request.get('/sitemap.xml')).status()).toBe(200);
+});
+
+test('event tracking accepts valid payload without Supabase configuration', async ({request}) => {
+  const response = await request.post('/api/track', {
+    data: {name: 'page_view', path: '/', lang: 'en', referrer_host: null}
+  });
+  expect(response.status()).toBe(204);
+});
+
+test('event tracking returns no content for invalid payload', async ({request}) => {
+  const response = await request.post('/api/track', {
+    data: {name: 'not_allowed', path: '/?private=1', lang: 'xx'}
+  });
+  expect(response.status()).toBe(204);
+});
+
+test('page and machine views are sent without query strings', async ({page}) => {
+  await page.addInitScript(() => {
+    const browserWindow = window as Window & {__analyticsBeacons?: CapturedAnalyticsBeacon[]};
+    browserWindow.__analyticsBeacons = [];
+    Object.defineProperty(navigator, 'sendBeacon', {
+      configurable: true,
+      value: (url: string, body: BodyInit | null) => {
+        if (body instanceof Blob) {
+          void body.text().then((text) => {
+            browserWindow.__analyticsBeacons?.push({url, payload: JSON.parse(text)});
+          });
+        }
+        return true;
+      }
+    });
+  });
+
+  await page.goto('/');
+  await expect.poll(() => page.evaluate(() => (window as Window & {__analyticsBeacons?: CapturedAnalyticsBeacon[]}).__analyticsBeacons?.some(({url, payload}) => url === '/api/track' && payload.name === 'page_view' && payload.path === '/') ?? false), {timeout: 30_000}).toBe(true);
+  await page.goto('/machines/mother-baby-granulator');
+  await expect.poll(() => page.evaluate(() => (window as Window & {__analyticsBeacons?: CapturedAnalyticsBeacon[]}).__analyticsBeacons?.some(({url, payload}) => url === '/api/track' && payload.name === 'machine_view' && payload.label === 'mother-baby-granulator') ?? false), {timeout: 30_000}).toBe(true);
+  const events = await page.evaluate(() => (window as Window & {__analyticsBeacons?: CapturedAnalyticsBeacon[]}).__analyticsBeacons ?? []);
+  expect(events.every(({payload}) => !payload.path?.includes('?'))).toBe(true);
 });
 
 test('home page omits Google Analytics when no measurement ID is configured', async ({page}) => {

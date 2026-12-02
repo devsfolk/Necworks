@@ -13,13 +13,15 @@
     "typecheck": "tsc --noEmit",
     "check:encoding": "node scripts/check-encoding.mjs",
     "check:content": "node scripts/check-content.mjs",
+    "check:sql": "node scripts/check-sql.mjs",
     "media": "node scripts/optimize-media.mjs",
     "test:media": "node scripts/test-media.mjs",
     "test:smoke": "playwright test",
-    "verify": "npm run typecheck && npm run lint && npm run check:encoding && npm run check:content && npm run test:media && npm run build && npm run test:smoke"
+    "verify": "npm run typecheck && npm run lint && npm run check:encoding && npm run check:content && npm run check:sql && npm run test:media && npm run build && npm run test:smoke"
   },
   "dependencies": {
     "@next/third-parties": "^16.4.6",
+    "@supabase/supabase-js": "^2.109.0",
     "next": "^16.0.0",
     "next-intl": "^4.0.0",
     "react": "^19.0.0",

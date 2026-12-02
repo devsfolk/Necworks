@@ -9,4 +9,7 @@
 - Stage only changed files.
 - Never invent specs, numbers, awards, or customer names.
 - Never write secrets to the repository.
+- Never expose privileged backend credentials in browser code, environment examples, or client-facing configuration.
+- Every new database table must have row level security enabled and appropriate policies.
+- Files in `supabase/migrations/` are run manually by the owner; agents must never apply them to a live project.
 - Write UTF-8 files with LF line endings. Do not use PowerShell `Set-Content`, `Out-File`, or `>` redirection; use a patch tool or `node fs.writeFileSync(path, text, 'utf8')`.
