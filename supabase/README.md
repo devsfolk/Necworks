@@ -1,6 +1,6 @@
 # Supabase setup
 
-1. Open the Supabase project and go to SQL Editor. Run `supabase/migrations/001_init.sql`.
+1. Open the Supabase project and go to SQL Editor. Run `supabase/migrations/001_init.sql`, then `supabase/migrations/002_admin_dashboard_summary.sql`.
 2. In Authentication > Users, create the first admin user.
 3. In SQL Editor, add that user's email to the admin list:
 

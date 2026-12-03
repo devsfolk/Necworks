@@ -29,6 +29,28 @@ test('robots and sitemap routes return 200', async ({request}) => {
   expect((await request.get('/sitemap.xml')).status()).toBe(200);
 });
 
+test('admin login is available but excluded from indexing', async ({request, page}) => {
+  const response = await request.get('/admin/login');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['x-robots-tag']).toContain('noindex');
+  await page.goto('/admin/login');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await expect(page.getByText('Supabase is not configured')).toBeVisible();
+});
+
+test('admin dashboard redirects to login when not signed in', async ({request}) => {
+  const response = await request.get('/admin');
+  expect(response.status()).toBe(200);
+  expect(new URL(response.url()).pathname).toBe('/admin/login');
+});
+
+test('admin is excluded from sitemap and disallowed in robots', async ({request}) => {
+  const sitemap = await request.get('/sitemap.xml');
+  expect(await sitemap.text()).not.toContain('/admin');
+  const robots = await request.get('/robots.txt');
+  expect(await robots.text()).toContain('Disallow: /admin');
+});
+
 test('event tracking accepts valid payload without Supabase configuration', async ({request}) => {
   const response = await request.post('/api/track', {
     data: {name: 'page_view', path: '/', lang: 'en', referrer_host: null}
