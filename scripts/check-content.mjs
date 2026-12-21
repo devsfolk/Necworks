@@ -1,22 +1,9 @@
 import {readdir, readFile} from 'node:fs/promises';
 import path from 'node:path';
-import {z} from 'zod';
+import {createMachineSchema} from '../src/lib/machine-content.mjs';
 
 const directory = path.join(process.cwd(), 'content', 'machines');
-const machineSchema = z.object({
-  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  status: z.enum(['draft', 'published']),
-  name_en: z.string().min(1),
-  name_ur: z.string().min(1),
-  category: z.string(),
-  summary_en: z.string(),
-  summary_ur: z.string(),
-  specs: z.array(z.object({label_en: z.string(), label_ur: z.string(), value: z.string()})),
-  parts: z.array(z.string()),
-  faq: z.array(z.object({q_en: z.string(), a_en: z.string(), q_ur: z.string(), a_ur: z.string()})),
-  media: z.array(z.string()),
-  published_at: z.string().datetime().optional()
-});
+const machineSchema = createMachineSchema(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? '');
 
 const files = (await readdir(directory)).filter((filename) => filename.endsWith('.json')).sort();
 const errors = [];

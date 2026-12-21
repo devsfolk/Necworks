@@ -44,6 +44,14 @@ test('admin dashboard redirects to login when not signed in', async ({request}) 
   expect(new URL(response.url()).pathname).toBe('/admin/login');
 });
 
+test('machine administration requires sign in', async ({request}) => {
+  for (const path of ['/admin/machines', '/admin/machines/new', '/admin/machines/mother-baby-granulator/edit']) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    expect(new URL(response.url()).pathname).toBe('/admin/login');
+  }
+});
+
 test('admin is excluded from sitemap and disallowed in robots', async ({request}) => {
   const sitemap = await request.get('/sitemap.xml');
   expect(await sitemap.text()).not.toContain('/admin');

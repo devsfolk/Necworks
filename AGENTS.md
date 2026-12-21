@@ -13,4 +13,5 @@
 - Every new database table must have row level security enabled and appropriate policies.
 - Files in `supabase/migrations/` are run manually by the owner; agents must never apply them to a live project.
 - Admin pages must always check `is_admin()` server-side before showing protected data.
+- Dashboard content uses only public credentials and signed-in admin sessions; every admin action checks `is_admin()` on the server.
 - Write UTF-8 files with LF line endings. Do not use PowerShell `Set-Content`, `Out-File`, or `>` redirection; use a patch tool or `node fs.writeFileSync(path, text, 'utf8')`.

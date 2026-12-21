@@ -3,6 +3,8 @@ import {getPublishedMachines} from '@/lib/content';
 import {localizedPath} from '@/lib/metadata';
 import {publicSections, site} from '@/lib/site';
 
+export const revalidate = 300;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const machines = await getPublishedMachines();
   const paths = [

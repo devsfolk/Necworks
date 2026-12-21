@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import {requireAdmin} from '@/lib/supabase/server';
 
 type SummaryRow = {
@@ -132,6 +133,11 @@ export default async function AdminDashboardPage({searchParams}: DashboardProps)
       </div>
 
       <p className="admin-google-link"><a href="https://analytics.google.com" target="_blank" rel="noopener noreferrer">Open Google Analytics ↗</a></p>
+      <section className="admin-panel admin-list-panel admin-help">
+        <h2>Help</h2>
+        <p>Git content is the default. Dashboard content overrides it by slug. Upload photos here only when you cannot push from Git.</p>
+        <Link className="admin-button admin-button--outline" href="/admin/machines">Manage machines</Link>
+      </section>
     </main>
   );
 }

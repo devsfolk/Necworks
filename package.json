@@ -13,11 +13,12 @@
     "typecheck": "tsc --noEmit",
     "check:encoding": "node scripts/check-encoding.mjs",
     "check:content": "node scripts/check-content.mjs",
+    "test:content": "node scripts/test-content-merge.mjs",
     "check:sql": "node scripts/check-sql.mjs",
     "media": "node scripts/optimize-media.mjs",
     "test:media": "node scripts/test-media.mjs",
     "test:smoke": "playwright test",
-    "verify": "npm run typecheck && npm run lint && npm run check:encoding && npm run check:content && npm run check:sql && npm run test:media && npm run build && npm run test:smoke"
+    "verify": "npm run typecheck && npm run lint && npm run check:encoding && npm run check:content && npm run test:content && npm run check:sql && npm run test:media && npm run build && npm run test:smoke"
   },
   "dependencies": {
     "@next/third-parties": "^16.4.6",

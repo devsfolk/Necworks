@@ -216,6 +216,27 @@ html[lang='ur'] .machine-detail__section h2 { font-family: var(--font-urdu), ser
 .admin-daily-views { grid-column: 1 / -1; }
 .admin-google-link { margin-top: 22px; text-align: end; }
 .admin-google-link a { color: var(--brand-yellow); text-decoration: underline; text-underline-offset: 3px; }
+.admin-help { margin-top: 20px; padding: 20px; }
+.admin-help .admin-button { display: inline-block; }
+.admin-machine-list { display: grid; gap: 12px; margin: 20px 0; padding: 0; list-style: none; }
+.admin-machine-list__item { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; padding: 18px; }
+.admin-machine-list__item h2, .admin-machine-list__item p { margin: 0; }
+.admin-badge { padding: 2px 8px; border: 1px solid var(--blueprint-line-soft); border-radius: 3px; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-editor { max-width: 850px; margin-top: 20px; }
+.admin-editor__grid, .admin-editor__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.admin-editor label { display: grid; gap: 5px; color: var(--blueprint-line); }
+.admin-editor input, .admin-editor textarea, .admin-editor select { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--blueprint-line-soft); border-radius: 3px; color: #fff; background: var(--blueprint-panel); }
+.admin-editor textarea { min-height: 90px; resize: vertical; }
+.admin-editor__section { min-width: 0; margin: 24px 0; padding: 16px; border: 1px solid var(--blueprint-line-soft); }
+.admin-editor__section legend { padding-inline: 8px; color: var(--brand-yellow); }
+.admin-editor__row { margin-block: 14px; padding: 12px; border: 1px solid var(--blueprint-line-soft); }
+.admin-editor__section button, .admin-actions button { cursor: pointer; }
+.admin-editor__section button { padding: 6px 10px; border: 1px solid var(--blueprint-line-soft); border-radius: 3px; }
+.admin-editor__section button:disabled { opacity: .5; cursor: default; }
+@media (max-width: 640px) {
+  .admin-editor__grid, .admin-editor__row { grid-template-columns: 1fr; }
+}
 @media (max-width: 640px) {
   .admin-dashboard__header { align-items: flex-start; flex-direction: column; }
   .admin-metrics, .admin-lists { grid-template-columns: 1fr; }

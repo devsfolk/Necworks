@@ -2,10 +2,12 @@ import type {Metadata} from 'next';
 import {getTranslations} from 'next-intl/server';
 import {Link} from '@/i18n/navigation';
 import {JsonLd} from '@/components/JsonLd';
-import {getMachines} from '@/lib/content';
+import {getAllMachines} from '@/lib/content';
 import {getRouteMetadata, type AppLocale, localizedPath} from '@/lib/metadata';
 import {breadcrumbSchema} from '@/lib/schema';
 import {site} from '@/lib/site';
+
+export const revalidate = 300;
 
 export async function generateMetadata({params}: {params: Promise<{locale: AppLocale}>}): Promise<Metadata> {
   const {locale} = await params;
@@ -15,7 +17,7 @@ export async function generateMetadata({params}: {params: Promise<{locale: AppLo
 export default async function MachinesPage({params}: {params: Promise<{locale: AppLocale}>}) {
   const {locale} = await params;
   const [machines, t] = await Promise.all([
-    getMachines(),
+    getAllMachines(),
     getTranslations({locale, namespace: 'MachineContent'})
   ]);
   const heading = locale === 'ur' ? 'مشینیں' : 'Machines';
