@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {useState, useTransition} from 'react';
 import type {SourcedMachine} from '@/lib/content';
+import {isMachineVisible} from '@/lib/machine-editor-helpers.mjs';
 import {deleteMachine, setMachineStatus} from '@/lib/admin-machine-actions';
 
 export function MachineList({machines}: {machines: SourcedMachine[]}) {
@@ -31,16 +32,20 @@ export function MachineList({machines}: {machines: SourcedMachine[]}) {
           <li key={`${machine.source}-${machine.slug}`} className="admin-panel admin-machine-list__item">
             <div>
               <h2>{machine.name_en}</h2>
-              <p>{machine.slug} · <span className="admin-badge">{machine.status}</span></p>
+              <p>{machine.slug} · <span className="admin-badge">{machine.status === 'published' && !isMachineVisible(machine) ? 'Scheduled' : machine.status}</span></p>
               <p>{machine.source === 'git' ? 'From Git, read-only here' : 'Dashboard content'}</p>
             </div>
-            {machine.source === 'supabase' && <div className="admin-actions">
+            <div className="admin-actions">
+              <Link className="admin-button admin-button--outline" href={`/admin/machines/${machine.slug}/preview${machine.source === 'git' ? '?source=git' : ''}`}>Preview</Link>
+              {isMachineVisible(machine) && <Link className="admin-button admin-button--outline" href={`/machines/${machine.slug}`}>View public page</Link>}
+              {machine.source === 'supabase' && <>
               <Link className="admin-button admin-button--outline" href={`/admin/machines/${machine.slug}/edit`}>Edit</Link>
               <button className="admin-button admin-button--outline" disabled={pending} onClick={() => update(machine.slug, machine.status === 'draft' ? 'published' : 'draft')}>
                 {machine.status === 'draft' ? 'Publish' : 'Unpublish'}
               </button>
               <button className="admin-button admin-button--outline" disabled={pending} onClick={() => update(machine.slug, 'delete')}>Delete</button>
-            </div>}
+              </>}
+            </div>
           </li>
         ))}
       </ul>}

@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {filterEmptySpecs} from './machine-editor-helpers.mjs';
 
 export function isProjectMediaUrl(value, storageUrl = '') {
   try {
@@ -16,7 +17,7 @@ export function isProjectMediaUrl(value, storageUrl = '') {
 export function createMachineSchema(storageUrl = '') {
   const commonMedia = {
     alt_en: z.string().min(1),
-    alt_ur: z.string().min(1),
+    alt_ur: z.string().default(''),
     kind: z.enum(['photo', 'illustration', 'video']),
     youtube_id: z.string().regex(/^[A-Za-z0-9_-]{11}$/).optional()
   };
@@ -33,13 +34,13 @@ export function createMachineSchema(storageUrl = '') {
     slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     status: z.enum(['draft', 'published']),
     name_en: z.string().min(1),
-    name_ur: z.string().min(1),
+    name_ur: z.string().default(''),
     category: z.string(),
     summary_en: z.string(),
     summary_ur: z.string(),
-    specs: z.array(z.object({label_en: z.string(), label_ur: z.string(), value: z.string()})),
+    specs: z.array(z.object({label_en: z.string(), label_ur: z.string().default(''), value: z.string()})).transform(filterEmptySpecs),
     parts: z.array(z.string()),
-    faq: z.array(z.object({q_en: z.string(), a_en: z.string(), q_ur: z.string(), a_ur: z.string()})),
+    faq: z.array(z.object({q_en: z.string(), a_en: z.string(), q_ur: z.string().default(''), a_ur: z.string().default('')})),
     media: z.array(media).max(12),
     published_at: z.string().datetime({offset: true}).optional()
   });

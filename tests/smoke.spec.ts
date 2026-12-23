@@ -45,10 +45,18 @@ test('admin dashboard redirects to login when not signed in', async ({request}) 
 });
 
 test('machine administration requires sign in', async ({request}) => {
-  for (const path of ['/admin/machines', '/admin/machines/new', '/admin/machines/mother-baby-granulator/edit']) {
+  for (const path of ['/admin/machines', '/admin/machines/new', '/admin/machines/mother-baby-granulator/edit', '/admin/machines/mother-baby-granulator/preview']) {
     const response = await request.get(path);
     expect(response.status()).toBe(200);
     expect(new URL(response.url()).pathname).toBe('/admin/login');
+  }
+});
+
+test('machine lists exclude drafts in both languages', async ({page}) => {
+  for (const path of ['/machines', '/ur/machines']) {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('.machine-list__link[href*="mother-baby-granulator"]')).toHaveCount(0);
   }
 });
 

@@ -2,7 +2,8 @@ import type {Metadata} from 'next';
 import {getTranslations} from 'next-intl/server';
 import {Link} from '@/i18n/navigation';
 import {JsonLd} from '@/components/JsonLd';
-import {getAllMachines} from '@/lib/content';
+import {getPublishedMachines} from '@/lib/content';
+import {localizedField} from '@/lib/machine-editor-helpers.mjs';
 import {getRouteMetadata, type AppLocale, localizedPath} from '@/lib/metadata';
 import {breadcrumbSchema} from '@/lib/schema';
 import {site} from '@/lib/site';
@@ -17,7 +18,7 @@ export async function generateMetadata({params}: {params: Promise<{locale: AppLo
 export default async function MachinesPage({params}: {params: Promise<{locale: AppLocale}>}) {
   const {locale} = await params;
   const [machines, t] = await Promise.all([
-    getAllMachines(),
+    getPublishedMachines(),
     getTranslations({locale, namespace: 'MachineContent'})
   ]);
   const heading = locale === 'ur' ? 'مشینیں' : 'Machines';
@@ -36,17 +37,22 @@ export default async function MachinesPage({params}: {params: Promise<{locale: A
           {machines.map((machine) => (
             <li className="machine-list__item" key={machine.slug}>
               <Link href={`/machines/${machine.slug}`} className="machine-list__link">
-                <span>{locale === 'ur' ? machine.name_ur : machine.name_en}</span>
-                {machine.status === 'draft' && <small>{t('draft')}</small>}
+                <span lang={localizedField(locale, machine.name_en, machine.name_ur).lang}
+                  dir={localizedField(locale, machine.name_en, machine.name_ur).dir}>
+                  {localizedField(locale, machine.name_en, machine.name_ur).text}
+                </span>
                 <span aria-hidden="true">↗</span>
               </Link>
-              {(locale === 'ur' ? machine.summary_ur : machine.summary_en) && (
-                <p>{locale === 'ur' ? machine.summary_ur : machine.summary_en}</p>
+              {localizedField(locale, machine.summary_en, machine.summary_ur).text && (
+                <p lang={localizedField(locale, machine.summary_en, machine.summary_ur).lang}
+                  dir={localizedField(locale, machine.summary_en, machine.summary_ur).dir}>
+                  {localizedField(locale, machine.summary_en, machine.summary_ur).text}
+                </p>
               )}
             </li>
           ))}
         </ul>
-      ) : <p>{t('noMachines')}</p>}
+      ) : <p>{locale === 'ur' ? 'مشینیں جلد آ رہی ہیں' : 'Machines coming soon'}</p>}
     </main>
   );
 }

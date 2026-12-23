@@ -30,6 +30,7 @@ export async function saveMachine(originalSlug: string | null, input: unknown): 
   const parsed = createMachineSchema(base).safeParse(input);
   if (!parsed.success) return failed('Check the machine fields and media details.');
   const machine = parsed.data;
+  if (machine.status === 'published' && !machine.published_at) machine.published_at = new Date().toISOString();
   if (originalSlug && originalSlug !== machine.slug) return failed('The slug cannot be changed.');
   if (machine.media.some((item) => 'url' in item && !mediaObjectPath(item.url, machine.slug, base))) {
     return failed('Uploaded media must belong to this machine.');
