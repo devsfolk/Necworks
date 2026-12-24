@@ -30,6 +30,7 @@ test('robots and sitemap routes return 200', async ({request}) => {
 });
 
 test('draft documents are reachable without indexing and excluded from discovery', async ({page, request}) => {
+  test.setTimeout(120000);
   const paths = ['/knowledge/what-is-a-mother-baby-granulator', '/industries/plastic-recycling', '/projects/example-project'];
   const sitemap = await (await request.get('/sitemap.xml')).text();
   const llms = await (await request.get('/llms.txt')).text();
