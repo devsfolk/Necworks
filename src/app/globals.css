@@ -146,6 +146,26 @@ html[lang='ur'] .section-heading__title { font-family: var(--font-urdu), serif; 
 .machine-list__link:hover { color: var(--brand-yellow); }
 .machine-list__link small { color: var(--brand-yellow); font-family: var(--font-mono); font-size: .65rem; text-transform: uppercase; }
 .machine-list__link > span:last-child { margin-inline-start: auto; color: var(--accent-orange); }
+.machine-category { margin-top: 32px; scroll-margin-top: 90px; }
+.machine-category h2 { color: var(--brand-yellow); font-family: var(--font-condensed); font-size: 1.8rem; }
+.machine-category .machine-list { margin-top: 12px; }
+.public-page { min-height: 58vh; padding-block: 36px 76px; }
+.public-page > p { max-width: 70ch; }
+.public-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 18px; }
+.public-form { display: grid; gap: 14px; max-width: 620px; margin-top: 24px; }
+.public-form label { display: grid; gap: 6px; }
+.public-form input, .public-form select, .public-form textarea { width: 100%; padding: 10px; color: #fff; background: var(--blueprint-panel); border: 1px solid var(--blueprint-line-soft); }
+.public-form textarea { min-height: 110px; }
+.public-markdown { max-width: 78ch; overflow-wrap: anywhere; }
+.public-markdown h2, .public-markdown h3 { margin-block: 1.4em .5em; color: var(--brand-yellow); }
+.public-markdown p, .public-markdown ul, .public-markdown ol { margin-block: .8em; }
+.public-markdown ul, .public-markdown ol { padding-inline-start: 1.6em; }
+.public-markdown ul { list-style: disc; }
+.public-markdown ol { list-style: decimal; }
+.public-markdown a, .document-toc a { color: var(--brand-yellow); text-decoration: underline; }
+.public-markdown table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.public-markdown th, .public-markdown td { padding: 8px; border: 1px solid var(--blueprint-line-soft); }
+.document-toc { padding: 12px 18px; border: 1px solid var(--blueprint-line-soft); background: var(--blueprint-panel); }
 .machine-detail { max-width: 1000px; }
 .machine-detail__breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: rgb(233 240 248 / 65%); font-size: .83rem; }
 .machine-detail__breadcrumbs a:hover { color: var(--brand-yellow); }
@@ -252,7 +272,7 @@ html[lang='ur'] .section-heading__title [lang='en'][dir='ltr'] { font-family: va
 }
 
 @keyframes statusPulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
-@media (max-width: 1140px) {
+@media (max-width: 1400px) {
   .site-nav { display: none; }
   .site-header__actions { margin-inline-start: auto; }
   .header-quote { display: none; }

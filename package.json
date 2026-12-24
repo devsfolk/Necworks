@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "check:encoding": "node scripts/check-encoding.mjs",
     "check:content": "node scripts/check-content.mjs",
-    "test:content": "node scripts/test-content-merge.mjs",
+    "test:content": "node scripts/test-content-merge.mjs && node scripts/test-public-content.mjs",
     "check:sql": "node scripts/check-sql.mjs",
     "media": "node scripts/optimize-media.mjs",
     "test:media": "node scripts/test-media.mjs",
@@ -28,6 +28,11 @@
     "next-intl": "^4.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-markdown": "^10.1.0",
+    "rehype-sanitize": "^6.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {

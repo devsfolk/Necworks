@@ -1,6 +1,6 @@
 import {expect, test} from '@playwright/test';
 
-const pages = ['/', '/machines', '/parts', '/industries', '/knowledge', '/about', '/contact'];
+const pages = ['/', '/machines', '/parts', '/industries', '/knowledge', '/projects', '/privacy', '/about', '/contact'];
 type CapturedAnalyticsBeacon = {url: string; payload: {name?: string; path?: string; label?: string}};
 
 test('placeholder pages return 200 in English and Urdu', async ({request}) => {
@@ -27,6 +27,46 @@ test('home pages expose the expected language and direction', async ({page}) => 
 test('robots and sitemap routes return 200', async ({request}) => {
   expect((await request.get('/robots.txt')).status()).toBe(200);
   expect((await request.get('/sitemap.xml')).status()).toBe(200);
+});
+
+test('draft documents are reachable without indexing and excluded from discovery', async ({page, request}) => {
+  const paths = ['/knowledge/what-is-a-mother-baby-granulator', '/industries/plastic-recycling', '/projects/example-project'];
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const llms = await (await request.get('/llms.txt')).text();
+  for (const path of paths) {
+    expect(sitemap).not.toContain(path);
+    expect(llms).not.toContain(path);
+    for (const prefix of ['', '/ur']) {
+      expect((await page.goto(prefix + path))?.status()).toBe(200);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    }
+  }
+  for (const type of ['knowledge', 'industries', 'projects']) {
+    expect((await request.get('/' + type + '/unknown-slug')).status()).toBe(404);
+    expect((await request.get('/ur/' + type + '/unknown-slug')).status()).toBe(404);
+  }
+});
+
+test('RSS is valid XML without draft articles', async ({page, request}) => {
+  const response = await request.get('/rss.xml');
+  expect(response.status()).toBe(200);
+  const xml = await response.text();
+  const parsed = await page.evaluate((text) => {
+    const doc = new DOMParser().parseFromString(text, 'application/xml');
+    return {errors: doc.querySelectorAll('parsererror').length, version: doc.querySelector('rss')?.getAttribute('version')};
+  }, xml);
+  expect(parsed).toEqual({errors: 0, version: '2.0'});
+  expect(xml).not.toContain('what-is-a-mother-baby-granulator');
+});
+
+test('parts request prepares WhatsApp and email without submitting', async ({page}) => {
+  await page.goto('/parts');
+  await page.getByLabel('Machine or part name').fill('Test machine');
+  await page.getByLabel('Quantity').fill('2');
+  const whatsapp = await page.getByRole('link', {name: 'Send on WhatsApp'}).getAttribute('href');
+  const email = await page.getByRole('link', {name: 'Send by email'}).getAttribute('href');
+  expect(new URL(whatsapp!).searchParams.get('text')).toContain('Test machine');
+  expect(decodeURIComponent(email!)).toContain('Test machine');
 });
 
 test('admin login is available but excluded from indexing', async ({request, page}) => {

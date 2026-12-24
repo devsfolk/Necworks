@@ -33,7 +33,8 @@ export function createPageMetadata({
     description,
     alternates: {
       canonical,
-      languages: {en: englishUrl, ur: urduUrl, 'x-default': englishUrl}
+      languages: {en: englishUrl, ur: urduUrl, 'x-default': englishUrl},
+      types: {'application/rss+xml': new URL('/rss.xml', site.url).toString()}
     },
     openGraph: {
       type: 'website',

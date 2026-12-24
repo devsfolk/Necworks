@@ -20,6 +20,7 @@ const drawingFont = JetBrains_Mono({subsets: ['latin'], variable: '--font-drawin
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
+  alternates: {types: {'application/rss+xml': '/rss.xml'}},
   icons: {
     icon: [{url: site.iconPath, type: 'image/svg+xml'}],
     shortcut: [{url: site.iconPath, type: 'image/svg+xml'}],

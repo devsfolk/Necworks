@@ -3,7 +3,7 @@ import {getTranslations} from 'next-intl/server';
 import {Link} from '@/i18n/navigation';
 import {JsonLd} from '@/components/JsonLd';
 import {getPublishedMachines} from '@/lib/content';
-import {localizedField} from '@/lib/machine-editor-helpers.mjs';
+import {localizedField, slugFromName} from '@/lib/machine-editor-helpers.mjs';
 import {getRouteMetadata, type AppLocale, localizedPath} from '@/lib/metadata';
 import {breadcrumbSchema} from '@/lib/schema';
 import {site} from '@/lib/site';
@@ -22,6 +22,11 @@ export default async function MachinesPage({params}: {params: Promise<{locale: A
     getTranslations({locale, namespace: 'MachineContent'})
   ]);
   const heading = locale === 'ur' ? 'مشینیں' : 'Machines';
+  const groups = new Map<string, typeof machines>();
+  for (const machine of machines) {
+    const category = machine.category.trim() || 'Other';
+    groups.set(category, [...(groups.get(category) ?? []), machine]);
+  }
   const crumbs = breadcrumbSchema([
     {name: site.name, path: localizedPath(locale, '/')},
     {name: heading, path: localizedPath(locale, '/machines')}
@@ -33,8 +38,11 @@ export default async function MachinesPage({params}: {params: Promise<{locale: A
       <h1 className="section-heading__title">{heading}</h1>
       <p className="machine-list__description">{t('machineListDescription')}</p>
       {machines.length ? (
-        <ul className="machine-list">
-          {machines.map((machine) => (
+        [...groups].map(([category, entries]) => (
+          <section className="machine-category" key={category} id={`category-${slugFromName(category) || 'other'}`}>
+          <h2 lang="en" dir="ltr">{category}</h2>
+          <ul className="machine-list">
+          {entries.map((machine) => (
             <li className="machine-list__item" key={machine.slug}>
               <Link href={`/machines/${machine.slug}`} className="machine-list__link">
                 <span lang={localizedField(locale, machine.name_en, machine.name_ur).lang}
@@ -51,7 +59,9 @@ export default async function MachinesPage({params}: {params: Promise<{locale: A
               )}
             </li>
           ))}
-        </ul>
+          </ul>
+          </section>
+        ))
       ) : <p>{locale === 'ur' ? 'مشینیں جلد آ رہی ہیں' : 'Machines coming soon'}</p>}
     </main>
   );

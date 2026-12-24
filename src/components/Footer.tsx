@@ -16,9 +16,13 @@ export function Footer() {
         </Link>
         <nav className="site-footer__nav" aria-label={c('footerNavigation')}>
           <Link href="/machines">{t('machines')}</Link>
+          <Link href="/parts">{t('parts')}</Link>
           <Link href="/industries">{t('industries')}</Link>
+          <Link href="/projects">{t('projects')}</Link>
+          <Link href="/knowledge">{t('knowledge')}</Link>
           <Link href="/about">{t('about')}</Link>
           <Link href="/contact">{t('contact')}</Link>
+          <Link href="/privacy">{t('privacy')}</Link>
         </nav>
         <address className="site-footer__contact">
           <span>{m('location')}</span>

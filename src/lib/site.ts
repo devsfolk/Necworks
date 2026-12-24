@@ -9,6 +9,11 @@ export const site = {
   whatsapp: 'https://wa.me/923444850161',
   addressLocality: 'Karachi',
   addressCountry: 'PK',
+  address_en: '',
+  address_ur: '',
+  hours_en: '',
+  hours_ur: '',
+  google_business_url: '',
   sameAs: [] as string[]
 };
 
@@ -17,9 +22,11 @@ export const publicSections = [
   {path: '/machines', key: 'machines'},
   {path: '/parts', key: 'parts'},
   {path: '/industries', key: 'industries'},
+  {path: '/projects', key: 'projects'},
   {path: '/knowledge', key: 'knowledge'},
   {path: '/about', key: 'about'},
-  {path: '/contact', key: 'contact'}
+  {path: '/contact', key: 'contact'},
+  {path: '/privacy', key: 'privacy'}
 ] as const;
 
 export const contactLinks = [

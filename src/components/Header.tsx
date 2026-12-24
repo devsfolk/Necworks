@@ -8,9 +8,11 @@ const navigation = [
   {href: '/machines', key: 'machines'},
   {href: '/parts', key: 'parts'},
   {href: '/industries', key: 'industries'},
+  {href: '/projects', key: 'projects'},
   {href: '/knowledge', key: 'knowledge'},
   {href: '/about', key: 'about'},
-  {href: '/contact', key: 'contact'}
+  {href: '/contact', key: 'contact'},
+  {href: '/privacy', key: 'privacy'}
 ] as const;
 
 function NavigationLinks() {

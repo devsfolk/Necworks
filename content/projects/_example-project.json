@@ -1,0 +1,16 @@
+{
+  "slug": "example-project",
+  "status": "draft",
+  "published_at": null,
+  "name_en": "Example project",
+  "name_ur": "",
+  "summary_en": "",
+  "summary_ur": "",
+  "body_en": "",
+  "body_ur": "",
+  "location": "",
+  "machines_used": [],
+  "customer_permission": false,
+  "facts": [],
+  "media": []
+}
