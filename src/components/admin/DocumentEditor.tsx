@@ -108,7 +108,7 @@ export function DocumentEditor({type, collection, initial, machines}: {
           {...common, name_en, name_ur, machines_used: related, year: year ? Number(year) : undefined};
       const result = await saveDocument(type, initial?.slug ?? null, input);
       if (!result.ok) { setError(result.error ?? 'Could not save content.'); return; }
-      router.push('/admin/' + collection);
+      router.replace('/admin/' + collection + '/' + encodeURIComponent(fields.slug) + '/edit');
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not upload or save content.');

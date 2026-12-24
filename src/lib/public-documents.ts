@@ -1,7 +1,7 @@
 import {readdir, readFile} from 'node:fs/promises';
 import path from 'node:path';
 import type {z} from 'zod';
-import {createPublicSchemas, documentTypes, documentVisible, mergeDocuments} from './public-content.mjs';
+import {createPublicSchemas, documentTypes, documentVisible, mergeDocuments, validateStoredDocument} from './public-content.mjs';
 import {getPublicSupabaseClient} from './supabase/public';
 
 type Schemas = ReturnType<typeof createPublicSchemas>;
@@ -10,7 +10,7 @@ export type Knowledge = z.infer<Schemas['knowledge']>;
 export type Industry = z.infer<Schemas['industries']>;
 export type Project = z.infer<Schemas['projects']>;
 export type PublicDocument = Knowledge | Industry | Project;
-export type SourcedDocument = PublicDocument & {source: 'git' | 'supabase'};
+export type SourcedDocument = PublicDocument & {source: 'git' | 'supabase'; visibilityPaths?: string[]};
 
 export async function getGitDocuments<T extends DocumentType>(type: T): Promise<Array<z.infer<Schemas[T]>>> {
   const directory = path.join(process.cwd(), 'content', type);
@@ -39,6 +39,15 @@ export async function getDocuments<T extends DocumentType>(type: T): Promise<Arr
   } catch {
     // Git remains available when the public database is unavailable.
   }
+  rows = rows.filter((row) => {
+    const result = validateStoredDocument(type, row, storage);
+    if (!result.success) {
+      const slug = row && typeof row === 'object' && 'slug' in row && typeof row.slug === 'string' &&
+        /^[a-z0-9-]{1,160}$/.test(row.slug) ? row.slug : 'invalid';
+      console.warn('[content validation]', documentTypes[type], slug, result.paths?.join(', ') ?? 'record');
+    }
+    return result.success;
+  });
   return mergeDocuments(type, git, rows, storage) as Array<z.infer<Schemas[T]> & {source: 'git' | 'supabase'}>;
 }
 

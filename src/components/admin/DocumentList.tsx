@@ -5,7 +5,7 @@ import {useRouter} from 'next/navigation';
 import {useState, useTransition} from 'react';
 import type {DocumentType, SourcedDocument} from '@/lib/public-documents';
 import {documentTitle} from '@/lib/document-title';
-import {documentVisible} from '@/lib/public-content.mjs';
+import {documentVisible, previewHref} from '@/lib/public-content.mjs';
 import {deleteDocument, setDocumentStatus} from '@/lib/admin-document-actions';
 
 export function DocumentList({type, collection, items}: {type: DocumentType; collection: string; items: SourcedDocument[]}) {
@@ -32,7 +32,7 @@ export function DocumentList({type, collection, items}: {type: DocumentType; col
           {item.status === 'published' && !documentVisible(item) ? 'Scheduled' : item.status}
         </span></p><p>{item.source === 'git' ? 'From Git, read-only here' : 'Dashboard content'}</p></div>
         <div className="admin-actions">
-          <Link className="admin-button admin-button--outline" href={`/admin/${collection}/${item.slug}/preview${item.source === 'git' ? '?source=git' : ''}`}>Preview</Link>
+          <Link className="admin-button admin-button--outline" href={previewHref(collection, item.slug, item.source)}>Preview</Link>
           {item.source === 'supabase' && <>
             <Link className="admin-button admin-button--outline" href={`/admin/${collection}/${item.slug}/edit`}>Edit</Link>
             <button className="admin-button admin-button--outline" disabled={pending} onClick={() => update(item)}>{item.status === 'draft' ? 'Publish' : 'Unpublish'}</button>

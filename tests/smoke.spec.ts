@@ -95,7 +95,7 @@ test('machine administration requires sign in', async ({request}) => {
 
 test('document administration requires sign in', async ({request}) => {
   for (const collection of ['articles', 'industries', 'projects']) {
-    for (const suffix of ['', '/new']) {
+    for (const suffix of ['', '/new', '/test-item/preview', '/test-item/edit']) {
       const response = await request.get('/admin/' + collection + suffix);
       expect(response.status()).toBe(200);
       expect(new URL(response.url()).pathname).toBe('/admin/login');

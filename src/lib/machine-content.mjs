@@ -14,7 +14,7 @@ export function isProjectMediaUrl(value, storageUrl = '') {
   }
 }
 
-export function createMachineSchema(storageUrl = '') {
+export function createMachineSchema(storageUrl = '', forAdmin = false) {
   const commonMedia = {
     alt_en: z.string().min(1),
     alt_ur: z.string().default(''),
@@ -33,27 +33,33 @@ export function createMachineSchema(storageUrl = '') {
   return z.object({
     slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     status: z.enum(['draft', 'published']),
-    name_en: z.string().min(1),
+    name_en: forAdmin ? z.string().default('') : z.string().trim().min(1),
     name_ur: z.string().default(''),
-    category: z.string(),
-    summary_en: z.string(),
-    summary_ur: z.string(),
-    specs: z.array(z.object({label_en: z.string(), label_ur: z.string().default(''), value: z.string()})).transform(filterEmptySpecs),
-    parts: z.array(z.string()),
-    faq: z.array(z.object({q_en: z.string(), a_en: z.string(), q_ur: z.string().default(''), a_ur: z.string().default('')})),
-    media: z.array(media).max(12),
+    category: z.string().default(''),
+    summary_en: z.string().default(''),
+    summary_ur: z.string().default(''),
+    specs: z.array(z.object({label_en: z.string(), label_ur: z.string().default(''), value: z.string()})).default([]).transform(filterEmptySpecs),
+    parts: z.array(z.string()).default([]),
+    faq: z.array(z.object({q_en: z.string(), a_en: z.string(), q_ur: z.string().default(''), a_ur: z.string().default('')})).default([]),
+    media: z.array(media).max(12).default([]),
     published_at: z.string().datetime({offset: true}).optional()
   });
 }
 
-export function parseStoredMachine(row, storageUrl = '') {
+export function validateStoredMachine(row, storageUrl = '', forAdmin = false) {
   if (!row || row.type !== 'machine' || !row.data || typeof row.data !== 'object') return null;
   if (row.published_at && !Number.isFinite(Date.parse(row.published_at))) return null;
-  const parsed = createMachineSchema(storageUrl).safeParse({
+  const parsed = createMachineSchema(storageUrl, forAdmin).safeParse({
     ...row.data, slug: row.slug, status: row.status,
     published_at: row.published_at ? new Date(row.published_at).toISOString() : undefined
   });
-  return parsed.success ? parsed.data : null;
+  return parsed.success ? {success: true, data: parsed.data} :
+    {success: false, paths: [...new Set(parsed.error.issues.map((issue) => issue.path.join('.') || 'record'))]};
+}
+
+export function parseStoredMachine(row, storageUrl = '') {
+  const parsed = validateStoredMachine(row, storageUrl);
+  return parsed?.success ? parsed.data : null;
 }
 
 export function mergeMachines(gitMachines = [], rows = [], storageUrl = '', now = Date.now()) {

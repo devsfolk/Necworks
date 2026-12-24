@@ -4,7 +4,8 @@ import {DocumentEditor} from '@/components/admin/DocumentEditor';
 import {resolveCollection} from '@/lib/document-collections';
 import {getAdminDocument} from '@/lib/admin-documents';
 import {getPublishedMachines} from '@/lib/content';
-import {documentVisible} from '@/lib/public-content.mjs';
+import {documentVisible, previewHref} from '@/lib/public-content.mjs';
+import {VisibilityCheck} from '@/components/admin/VisibilityCheck';
 import {requireAdmin} from '@/lib/supabase/server';
 
 export default async function Page({params}: {params: Promise<{collection: string; slug: string}>}) {
@@ -19,9 +20,10 @@ export default async function Page({params}: {params: Promise<{collection: strin
     <p><Link href={`/admin/${collection}`}>← Content list</Link></p>
     <h1>Edit content</h1>
     <div className="admin-actions">
-      <Link className="admin-button admin-button--outline" href={`/admin/${collection}/${slug}/preview`}>Preview</Link>
+      <Link className="admin-button admin-button--outline" href={previewHref(collection, item.slug)}>Preview</Link>
       {documentVisible(item) && <Link className="admin-button admin-button--outline" href={`/${resolved.type}/${slug}`}>View public page</Link>}
     </div>
+    <VisibilityCheck item={item} paths={'visibilityPaths' in item ? item.visibilityPaths : []} />
     <DocumentEditor type={resolved.type} collection={resolved.collection} initial={item} machines={machines} />
   </main>;
 }

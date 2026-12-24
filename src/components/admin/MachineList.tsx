@@ -5,6 +5,7 @@ import {useRouter} from 'next/navigation';
 import {useState, useTransition} from 'react';
 import type {SourcedMachine} from '@/lib/content';
 import {isMachineVisible} from '@/lib/machine-editor-helpers.mjs';
+import {previewHref} from '@/lib/public-content.mjs';
 import {deleteMachine, setMachineStatus} from '@/lib/admin-machine-actions';
 
 export function MachineList({machines}: {machines: SourcedMachine[]}) {
@@ -36,7 +37,7 @@ export function MachineList({machines}: {machines: SourcedMachine[]}) {
               <p>{machine.source === 'git' ? 'From Git, read-only here' : 'Dashboard content'}</p>
             </div>
             <div className="admin-actions">
-              <Link className="admin-button admin-button--outline" href={`/admin/machines/${machine.slug}/preview${machine.source === 'git' ? '?source=git' : ''}`}>Preview</Link>
+              <Link className="admin-button admin-button--outline" href={previewHref('machines', machine.slug, machine.source)}>Preview</Link>
               {isMachineVisible(machine) && <Link className="admin-button admin-button--outline" href={`/machines/${machine.slug}`}>View public page</Link>}
               {machine.source === 'supabase' && <>
               <Link className="admin-button admin-button--outline" href={`/admin/machines/${machine.slug}/edit`}>Edit</Link>

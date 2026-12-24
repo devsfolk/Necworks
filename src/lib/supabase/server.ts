@@ -1,6 +1,7 @@
 import {createServerClient, type SetAllCookies} from '@supabase/ssr';
 import {cookies} from 'next/headers';
 import {redirect} from 'next/navigation';
+import {serverRealtime} from './transport.mjs';
 
 export async function createSupabaseServerClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -9,6 +10,7 @@ export async function createSupabaseServerClient() {
 
   const cookieStore = await cookies();
   return createServerClient(url, anonKey, {
+    realtime: serverRealtime,
     cookies: {
       getAll() {
         return cookieStore.getAll();

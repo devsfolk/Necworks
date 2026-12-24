@@ -96,7 +96,7 @@ export async function DocumentDetail({type, item, locale}: {type: DocumentType; 
       {item.location && <p>{t('location')}: {item.location}</p>}
       {item.year && <p>{t('year')}: {item.year}</p>}
       {item.facts.length > 0 && <div className="machine-specs__scroll"><table className="machine-specs"><tbody>
-        {item.facts.map((fact, index) => <tr key={index}><th scope="row"><Text locale={locale} en={fact.label_en} ur={fact.label_ur} /></th><td>{fact.value}</td></tr>)}
+        {item.facts.map((fact: {label_en: string; label_ur: string; value: string}, index: number) => <tr key={index}><th scope="row"><Text locale={locale} en={fact.label_en} ur={fact.label_ur} /></th><td>{fact.value}</td></tr>)}
       </tbody></table></div>}
       {item.customer_permission && item.media.length > 0 && <DocumentMedia type="projects" slug={item.slug} items={item.media} locale={locale} />}
     </>}

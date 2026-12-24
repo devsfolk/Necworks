@@ -1,7 +1,7 @@
 'use server';
 
-import {revalidatePath} from 'next/cache';
-import {createPublicSchemas, documentTypes, parseStoredDocument} from './public-content.mjs';
+import {revalidatePath, revalidateTag} from 'next/cache';
+import {buildDocumentRecord, documentTypes, parseStoredDocument} from './public-content.mjs';
 import {isProjectMediaUrl} from './machine-content.mjs';
 import type {DocumentType} from './public-documents';
 import {requireAdmin} from './supabase/server';
@@ -24,6 +24,9 @@ function objectPath(url: string, type: DocumentType, slug: string, base: string)
 }
 
 function refresh(type: DocumentType, slug: string) {
+  revalidateTag('public-content', {expire: 0});
+  revalidatePath('/[locale]/' + type, 'page');
+  revalidatePath('/[locale]/' + type + '/[slug]', 'page');
   for (const path of [`/${type}`, `/en/${type}`, `/ur/${type}`, `/${type}/${slug}`,
     `/en/${type}/${slug}`, `/ur/${type}/${slug}`, '/sitemap.xml', '/rss.xml', '/llms.txt',
     `/admin/${folders[type]}`]) revalidatePath(path);
@@ -39,15 +42,12 @@ export async function saveDocument(type: DocumentType, originalSlug: string | nu
   const client = await requireAdmin();
   if (!validType(type) || !input || typeof input !== 'object') return fail('Invalid content.');
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? '';
-  const raw = {...input} as Record<string, unknown>;
-  if (raw.status === 'published' && !raw.published_at) raw.published_at = new Date().toISOString();
-  const parsed = createPublicSchemas(base)[type].safeParse(raw);
-  if (!parsed.success) return fail('Check the content fields and photo details.');
-  const item = parsed.data;
+  const parsed = buildDocumentRecord(type, input, base);
+  if (!parsed.success || !parsed.item || !parsed.record) return fail('Check the content fields and photo details.');
+  const item = parsed.item;
   if (originalSlug && originalSlug !== item.slug) return fail('The slug cannot be changed.');
   if (mediaUrls(item).some((url) => !objectPath(url, type, item.slug, base))) return fail('Uploaded photos must belong to this item.');
-  if ('facts' in item) item.facts = item.facts.filter((fact) => fact.value.trim());
-  const record = {type: documentTypes[type], slug: item.slug, status: item.status, published_at: item.published_at, data: item};
+  const record = parsed.record;
   let previous: string[] = [];
   if (originalSlug) {
     const {data, error} = await client.from('content_items').select('type,slug,data,status,published_at')

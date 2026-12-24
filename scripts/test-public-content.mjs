@@ -1,5 +1,12 @@
 import assert from 'node:assert/strict';
-import {createPublicSchemas, documentAvailable, documentVisible, documentTypes, escapeXml, mergeDocuments, publicProjectCustomer} from '../src/lib/public-content.mjs';
+import {existsSync} from 'node:fs';
+import {createClient} from '@supabase/supabase-js';
+import {serverRealtime} from '../src/lib/supabase/transport.mjs';
+import {buildDocumentRecord, createPublicSchemas, documentAvailable, documentVisible, documentTypes, escapeXml, mergeDocuments, parseAdminDocument, previewHref, publicProjectCustomer, validateStoredDocument, visibilityMessage} from '../src/lib/public-content.mjs';
+
+assert.doesNotThrow(() => createClient('https://example.supabase.co', 'test-anon-key', {
+  realtime: serverRealtime, auth: {persistSession: false, autoRefreshToken: false}
+}));
 
 const project = {customer_name: 'Private fixture', customer_permission: false};
 assert.equal(publicProjectCustomer(project), null);
@@ -32,4 +39,32 @@ for (const [type, fields] of Object.entries(fixtures)) {
   for (const discovery of ['list', 'sitemap', 'rss']) assert.equal(publicItems.some((item) => item.slug === 'draft'), false, discovery);
   if (type === 'projects') assert.equal(publicProjectCustomer(publicItems[0]), null);
 }
+for (const [type, collection, titleField] of [
+  ['knowledge', 'articles', 'title_en'], ['industries', 'industries', 'name_en'], ['projects', 'projects', 'name_en']
+]) {
+  const saved = buildDocumentRecord(type, {
+    slug: 'test-item', status: 'published', [titleField]: 'Test item'
+  }, '', '2026-01-01T00:00:00.000Z');
+  assert.equal(saved.success, true, type);
+  assert.equal(saved.record.type, documentTypes[type]);
+  assert.equal(validateStoredDocument(type, saved.record).success, true);
+  const publicItems = mergeDocuments(type, [], [saved.record], '', Date.parse('2026-01-02')).filter((item) => documentVisible(item, Date.parse('2026-01-02')));
+  assert.equal(publicItems[0].slug, 'test-item');
+  if (type === 'knowledge') assert.equal(publicItems[0].category, 'explainer');
+  const draft = {...saved.record, status: 'draft', published_at: null, data: {...saved.record.data, status: 'published'}};
+  assert.equal(parseAdminDocument(type, draft).status, 'draft');
+  assert.equal(visibilityMessage(parseAdminDocument(type, draft)), 'Draft — hidden from public lists.');
+  assert.equal(mergeDocuments(type, [], [draft]).filter(documentVisible).length, 0);
+  const href = previewHref(collection, 'test-item');
+  assert.equal(href, '/admin/' + collection + '/test-item/preview');
+  assert.equal(existsSync('src/app/admin/(protected)/[collection]/[slug]/preview/page.tsx'), true);
+}
+assert.equal(previewHref('machines', 'test-item'), '/admin/machines/test-item/preview');
+assert.equal(existsSync('src/app/admin/(protected)/machines/[slug]/preview/page.tsx'), true);
+assert.equal(previewHref('articles', 'test-item', 'git'), '/admin/articles/test-item/preview?source=git');
+assert.equal(visibilityMessage({status: 'published', published_at: '2099-01-01T00:00:00Z'}), 'Future publish date — hidden until that date.');
+const invalid = validateStoredDocument('knowledge', {type: 'article', slug: 'test-item', status: 'published', published_at: null, data: {}});
+assert.equal(invalid.success, false);
+assert.ok(invalid.paths.includes('title_en'));
+assert.equal(visibilityMessage({status: 'published'}, invalid.paths), 'Missing or invalid required field: title_en');
 console.log('Public content tests passed.');

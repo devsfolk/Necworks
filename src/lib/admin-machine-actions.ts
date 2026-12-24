@@ -1,6 +1,6 @@
 'use server';
 
-import {revalidatePath} from 'next/cache';
+import {revalidatePath, revalidateTag} from 'next/cache';
 import {createMachineSchema, isProjectMediaUrl, parseStoredMachine} from './machine-content.mjs';
 import {requireAdmin} from './supabase/server';
 
@@ -9,6 +9,9 @@ const failed = (error: string): ActionResult => ({ok: false, error});
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function refreshMachine(slug: string) {
+  revalidateTag('public-content', {expire: 0});
+  revalidatePath('/[locale]/machines', 'page');
+  revalidatePath('/[locale]/machines/[slug]', 'page');
   for (const path of ['/machines', '/en/machines', '/ur/machines', `/machines/${slug}`, `/en/machines/${slug}`, `/ur/machines/${slug}`, '/sitemap.xml', '/llms.txt', '/admin/machines']) {
     revalidatePath(path);
   }

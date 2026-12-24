@@ -1,12 +1,12 @@
 import {readdir, readFile} from 'node:fs/promises';
 import path from 'node:path';
 import type {z} from 'zod';
-import {createMachineSchema, mergeMachines, publishedMachines} from './machine-content.mjs';
+import {createMachineSchema, mergeMachines, publishedMachines, validateStoredMachine} from './machine-content.mjs';
 import {getPublicSupabaseClient} from './supabase/public';
 export {getAllArticles, getAllIndustries, getAllProjects} from './public-documents';
 
 export type MachineContent = z.infer<ReturnType<typeof createMachineSchema>>;
-export type SourcedMachine = MachineContent & {source: 'git' | 'supabase'};
+export type SourcedMachine = MachineContent & {source: 'git' | 'supabase'; visibilityPaths?: string[]};
 
 const contentDirectory = path.join(process.cwd(), 'content', 'machines');
 
@@ -35,6 +35,15 @@ export async function getAllMachines(): Promise<SourcedMachine[]> {
   } catch {
     // The Git content remains available if the public database cannot be reached.
   }
+  rows = rows.filter((row) => {
+    const result = validateStoredMachine(row, storageUrl);
+    if (!result?.success) {
+      const slug = row && typeof row === 'object' && 'slug' in row && typeof row.slug === 'string' &&
+        /^[a-z0-9-]{1,160}$/.test(row.slug) ? row.slug : 'invalid';
+      console.warn('[content validation] machine', slug, result?.paths?.join(', ') ?? 'record');
+    }
+    return result?.success;
+  });
   return mergeMachines(gitMachines, rows, storageUrl) as SourcedMachine[];
 }
 
