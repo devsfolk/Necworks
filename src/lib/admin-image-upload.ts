@@ -9,6 +9,10 @@ function toWebp(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
 }
 
 export async function uploadMachineImage(file: File, slug: string, index: number) {
+  return uploadContentImage(file, 'machines', slug, index);
+}
+
+export async function uploadContentImage(file: File, folder: 'machines' | 'articles' | 'industries' | 'projects', slug: string, index: number) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error('Enter a valid slug first.');
   if (!file.type.startsWith('image/')) throw new Error('Choose an image file.');
   const supabase = getSupabaseBrowserClient();
@@ -37,7 +41,7 @@ export async function uploadMachineImage(file: File, slug: string, index: number
       height = Math.max(1, Math.round(bitmap.height * width / bitmap.width));
     }
     if (!blob) throw new Error('The image could not be reduced below 900 KB.');
-    const objectPath = `machines/${slug}/${Date.now()}-${index}.webp`;
+  const objectPath = `${folder}/${slug}/${crypto.randomUUID()}-${index}.webp`;
     const bucket = supabase.storage.from('media');
     const {error} = await bucket.upload(objectPath, blob, {contentType: 'image/webp', upsert: false});
     if (error) throw new Error('Image upload failed. Check your session and try again.');

@@ -13,7 +13,7 @@ export type MediaManifestImage = {
 };
 export type MediaManifest = {images: MediaManifestImage[]; videos: {file: string; size: number}[]};
 
-export async function getMediaManifest(type: 'machines' | 'knowledge' | 'projects', slug: string): Promise<MediaManifest | null> {
+export async function getMediaManifest(type: 'machines' | 'knowledge' | 'industries' | 'projects', slug: string): Promise<MediaManifest | null> {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return null;
   const filename = path.join(process.cwd(), 'public', 'media', type, slug, 'manifest.json');
   try {
@@ -23,6 +23,6 @@ export async function getMediaManifest(type: 'machines' | 'knowledge' | 'project
   }
 }
 
-export function mediaPath(type: 'machines' | 'knowledge' | 'projects', slug: string, filename: string) {
+export function mediaPath(type: 'machines' | 'knowledge' | 'industries' | 'projects', slug: string, filename: string) {
   return `/media/${type}/${slug}/${filename.split(/[\\/]/).map(encodeURIComponent).join('/')}`;
 }

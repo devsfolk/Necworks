@@ -137,6 +137,11 @@ export default async function AdminDashboardPage({searchParams}: DashboardProps)
         <h2>Help</h2>
         <p>Git content is the default. Dashboard content overrides it by slug. Upload photos here only when you cannot push from Git.</p>
         <Link className="admin-button admin-button--outline" href="/admin/machines">Manage machines</Link>
+        <div className="admin-actions">
+          <Link className="admin-button admin-button--outline" href="/admin/articles">Manage articles</Link>
+          <Link className="admin-button admin-button--outline" href="/admin/industries">Manage industries</Link>
+          <Link className="admin-button admin-button--outline" href="/admin/projects">Manage projects</Link>
+        </div>
       </section>
     </main>
   );

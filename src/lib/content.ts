@@ -3,6 +3,7 @@ import path from 'node:path';
 import type {z} from 'zod';
 import {createMachineSchema, mergeMachines, publishedMachines} from './machine-content.mjs';
 import {getPublicSupabaseClient} from './supabase/public';
+export {getAllArticles, getAllIndustries, getAllProjects} from './public-documents';
 
 export type MachineContent = z.infer<ReturnType<typeof createMachineSchema>>;
 export type SourcedMachine = MachineContent & {source: 'git' | 'supabase'};

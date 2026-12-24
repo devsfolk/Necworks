@@ -93,6 +93,16 @@ test('machine administration requires sign in', async ({request}) => {
   }
 });
 
+test('document administration requires sign in', async ({request}) => {
+  for (const collection of ['articles', 'industries', 'projects']) {
+    for (const suffix of ['', '/new']) {
+      const response = await request.get('/admin/' + collection + suffix);
+      expect(response.status()).toBe(200);
+      expect(new URL(response.url()).pathname).toBe('/admin/login');
+    }
+  }
+});
+
 test('machine lists exclude drafts in both languages', async ({page}) => {
   for (const path of ['/machines', '/ur/machines']) {
     const response = await page.goto(path);

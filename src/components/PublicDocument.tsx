@@ -36,7 +36,7 @@ export async function DocumentList({type, locale}: {type: DocumentType; locale: 
 }
 
 async function DocumentMedia({type, slug, items, locale}: {
-  type: 'knowledge' | 'projects'; slug: string; items: Array<NonNullable<Knowledge['cover']>>; locale: AppLocale
+  type: DocumentType; slug: string; items: Array<NonNullable<Knowledge['cover']>>; locale: AppLocale
 }) {
   const manifest = items.some((item) => 'file' in item) ? await getMediaManifest(type, slug) : null;
   return <div className="machine-media">{items.map((item, index) => {
@@ -74,7 +74,7 @@ export async function DocumentDetail({type, item, locale}: {type: DocumentType; 
   ]);
   const article = type === 'knowledge' && documentVisible(item) ? {
     '@context': 'https://schema.org', '@type': 'Article', headline: name,
-    datePublished: item.published_at, ...(item.updated_at ? {dateModified: item.updated_at} : {}),
+    ...(item.published_at ? {datePublished: item.published_at} : {}), ...(item.updated_at ? {dateModified: item.updated_at} : {}),
     author: {'@type': 'Organization', name: site.name}, publisher: {'@id': `${site.url}/#organization`},
     mainEntityOfPage: new URL(localizedPath(locale, `/${type}/${item.slug}`), site.url).toString()
   } : null;
@@ -88,7 +88,8 @@ export async function DocumentDetail({type, item, locale}: {type: DocumentType; 
     <nav className="machine-detail__breadcrumbs"><Link href={`/${type}`}>{t(type)}</Link> / {name}</nav>
     <h1 className="section-heading__title"><Text locale={locale} {...title} /></h1>
     {(item.summary_en || item.summary_ur) && <p className="machine-list__description"><Text locale={locale} en={item.summary_en} ur={item.summary_ur} /></p>}
-    {type === 'knowledge' && 'cover' in item && item.cover && <DocumentMedia type="knowledge" slug={item.slug} items={[item.cover]} locale={locale} />}
+    {type !== 'projects' && ((item.media?.length ?? 0) > 0 || ('cover' in item && item.cover)) &&
+      <DocumentMedia type={type} slug={item.slug} items={item.media?.length ? item.media : 'cover' in item && item.cover ? [item.cover] : []} locale={locale} />}
     {body.text && <div lang={body.lang} dir={body.dir}><SafeMarkdown text={body.text} contentsLabel={t('contents')} /></div>}
     {'machines_used' in item && <>
       <p>{t('customer')}: {item.customer_permission ? publicProjectCustomer(item) ?? t('customerWithheld') : t('customerWithheld')}</p>
